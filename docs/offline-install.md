@@ -67,7 +67,7 @@ The script is interactive:
 3. **Services** - a checkbox menu. Up/Down (or `j`/`k`) move, **Space** toggles, `a` = all, `n` = none, **Enter** = continue.
    The required services are shown as locked and cannot be unchecked. Without a terminal (pipe/CI) or with `TERM=dumb` the script falls back to
    numbered prompts (type a number to toggle).
-   `mongo redis webapp sclab-proxy mail` are always included. Optional: `qdrant ai-service node-vm-service sclab-agent gis-process
+   `mongo redis webapp sclab-proxy mail background-worker` are always included. Optional: `qdrant ai-service node-vm-service sclab-agent gis-process
    mqtt-client mqtt-broker kafka-client tileserver gotenberg vision vision-gpu ollama vllm speaches`.
    Unselected services are not pulled **and** are removed from the bundled `docker-compose.yml`.
 4. **License key** (hidden input) - stored as `license/LICENSE.key` (mode 600) inside the bundle and applied automatically on the server.
@@ -137,7 +137,7 @@ Result (excerpt of a real run, sample bundle with 100 MB parts):
 
 ```
 [info] Target: OS family=alpine, architecture=x86_64 (linux/amd64)
-[info] Services in the bundle: mongo redis webapp sclab-proxy mail
+[info] Services in the bundle: mongo redis webapp sclab-proxy mail background-worker
 [info] Removing unselected services from the bundled docker-compose.yml: qdrant ai-service node-vm-service sclab-agent gis-process mqtt-client mqtt-broker kafka-client
 [info] Setting pull_policy: never in the bundled compose files
 [info] Downloading Docker Engine 28.5.2 (x86_64)

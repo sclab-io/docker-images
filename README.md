@@ -35,6 +35,7 @@ SCLAB provides a platform to quickly build data visualizations by integrating al
 - sclabio/mqtt-client
 - sclabio/mqtt-broker
 - sclabio/kafka-client
+- sclabio/background-worker (background jobs, e.g. server-side threshold evaluation)
 - sclabio/node-vm-service
 - sclabio/ai-service
 - sclabio/onpremise-tileserver (basemap tile server, includes map data)
@@ -170,6 +171,7 @@ Both modes support GPU mode and DVR recording. The detailed environment variable
 | mqtt-client.env        | Environment for MQTT Client                |
 | mqtt-broker.env        | Environment for MQTT Broker                |
 | kafka-client.env       | Environment for Kafka Client               |
+| background-worker.env  | Environment for Background Worker (threshold evaluation) |
 | ai-service.env         | Environment for AI service                 |
 | node-vm-service.env    | Environment for Node VM service            |
 | db-agent.env           | Environment for SCLAB Agent                |
@@ -245,7 +247,7 @@ Both modes support GPU mode and DVR recording. The detailed environment variable
 | MONGO_URL                | Connection string for MongoDB                                                                                                                                                                             |
 | MONGO_DB_READ_PREFERENCE | Read Preference for MongoDB                                                                                                                                                                               |
 | MONGO_DB_POOL_SIZE       | Size of MongoDB connection pool                                                                                                                                                                           |
-| REDIS_HOST               | Redis host. gis-process, mqtt-client and kafka-client (Rust services) use it to publish redis-oplog events so the webapp UI updates in real time (`install.sh` sets it for an external Redis) |
+| REDIS_HOST               | Redis host. gis-process, mqtt-client, kafka-client and background-worker (Rust services) use it to publish redis-oplog events so the webapp UI updates in real time (`install.sh` sets it for an external Redis) |
 | REDIS_PORT               | Redis port (default 6379) |
 | REDIS_PASSWORD           | Redis password (empty = no password). `install.sh` fills it in |
 | METEORD_NODE_OPTIONS     | Options when running Node.js. [Node.js options](https://nodejs.org/api/cli.html#cli_options)                                                                                                              |
@@ -281,7 +283,7 @@ Both modes support GPU mode and DVR recording. The detailed environment variable
 | VLLM_API_KEY             | vLLM API key                                                                                                                                                                                              |
 | DEEPSEEK_API_KEY         | DeepSeek API key                                                                                                                                                                                          |
 
-> **Rust services**: `gis-process`, `mqtt-client`, `mqtt-broker` and `kafka-client` are Rust binaries. They write logs to stdout only (`docker compose logs -f <service>`, log level via `RUST_LOG`, default `info`) and do not use `LOG_PATH`, `USE_FILE_LOG`, `LOG_FILE_COUNT`, `NODE_ENV`, `METEORD_NODE_OPTIONS` or `METEOR_SETTINGS`. They read `MONGO_URL` (database name required) and `REDIS_*` from `common.env`.
+> **Rust services**: `gis-process`, `mqtt-client`, `mqtt-broker`, `kafka-client` and `background-worker` are Rust binaries. They write logs to stdout only (`docker compose logs -f <service>`, log level via `RUST_LOG`, default `info`) and do not use `LOG_PATH`, `USE_FILE_LOG`, `LOG_FILE_COUNT`, `NODE_ENV`, `METEORD_NODE_OPTIONS` or `METEOR_SETTINGS`. They read `MONGO_URL` (database name required) and `REDIS_*` from `common.env`.
 
 ### webapp.env
 
@@ -346,6 +348,25 @@ Both modes support GPU mode and DVR recording. The detailed environment variable
 | PRIVATE_IP    | private IP address          |
 | KAFKA_POLL_INTERVAL_MS | (optional) Server/action check interval in ms (default 1000) |
 | KAFKA_CLIENT_ERR_COUNT | (optional) Stop connecting after this many consecutive errors (default 100) |
+
+### background-worker.env
+
+`background-worker` (new in 2.0.6) is an always-on Rust service that runs periodic background jobs. Today that is the **server-side threshold evaluation**: it periodically evaluates API, UNION and CSV thresholds and raises alarms even when nobody has the dashboard open. This job used to run inside `ai-service`. Only one instance evaluates at a time (Mongo `ServiceLock`), so a second copy is harmless. It needs `MONGO_URL` (database name required) and `REDIS_*` from `common.env`, and `webapp` reachable at `SERVER_FILE_URL` for CSV files. It has no listening port and no volume; logs are on stdout (`docker compose logs -f background-worker`).
+
+| var | description |
+|:----|:------------|
+| SERVER_FILE_URL | Internal webapp address used to download CSV files for CSV thresholds (default `http://webapp`, same as `ai-service.env`) |
+| RUST_LOG | Log level (default `info`) |
+| USE_UNION_THRESHOLD_EVAL | (optional) `0` turns all threshold evaluation off (default on) |
+| USE_API_THRESHOLD_EVAL | (optional) `0` turns only API-data thresholds off (default on) |
+| THRESHOLD_UNION_COMPUTE_TIMEOUT_MS | (optional) Max time to compute one UNION, ms (default 30000) |
+| THRESHOLD_UNION_MAX_ROWS | (optional) Max rows used for a decision (default 20000) |
+| THRESHOLD_API_TIMEOUT_MS | (optional) Max time of one API call, ms (default 15000) |
+| THRESHOLD_API_MAX_CALLS | (optional) Max API calls per tick (default 50). Raise it if you have many API data sets |
+| THRESHOLD_API_MAX_BYTES | (optional) Max API response size in bytes (default 20 MiB) |
+| THRESHOLD_ALLOW_PRIVATE_NETWORK | (optional) `0` blocks calls to private networks (default allowed; link-local and metadata addresses are always blocked) |
+| THRESHOLD_ALLOWED_CIDRS | (optional) Comma-separated CIDRs opened when private networks are blocked |
+| THRESHOLD_TLS_VERIFY | (optional) `1` verifies TLS certificates of called APIs (default off) |
 
 ### ai-service.env
 
@@ -698,6 +719,14 @@ sudo ./pull.sh
 ```
 
 Downloads the latest versions of all SCLAB Studio Docker images without stopping services.
+
+> **Upgrading to 2.0.6 (new `background-worker` container)**: threshold evaluation moved from `ai-service` to the new `background-worker` service, which is always installed.
+>
+> - Update the scripts first (`update-docker-images.sh`): it adds `background-worker.env` and the `background-worker` service to `docker-compose.yml`. If you maintain `docker-compose.yml` by hand, add the service as in this repository (image `sclabio/onpremise-background-worker`, `env_file`: `common.env`, `background-worker.env`).
+> - Then `sudo ./pull.sh` and `sudo ./update.sh` (or `./update-all.sh`) start the new container. The ECR pull permission for the new repository is already granted to on-premise accounts.
+> - In `ai-service.env` (or `common.env`) the threshold variables (`USE_UNION_THRESHOLD_EVAL`, `THRESHOLD_UNION_*`, `THRESHOLD_API_*`, ...) are no longer read by `ai-service`; remove them and set them in `background-worker.env` if you need non-default values.
+> - Offline installations: the bundles from `make-offline-zip.sh` / `make-offline-update-zip.sh` now always include the `background-worker` image and `update-offline-images.sh` loads it.
+> - Check with `docker compose logs -f background-worker`.
 
 > **Upgrading an existing installation to the Rust services** (`gis-process`, `mqtt-client`, `mqtt-broker`, `kafka-client`): after updating the scripts (`update-docker-images.sh`), set the following in your existing files, then run `./update.sh`.
 >

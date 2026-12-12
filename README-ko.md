@@ -29,6 +29,7 @@ SCLAB은 여러 데이터를 하나로 묶어 빠르게 시각화할 수 있게 
 - `sclabio/mqtt-client`
 - `sclabio/mqtt-broker`
 - `sclabio/kafka-client`
+- `sclabio/background-worker` (백그라운드 작업, 예: 서버 측 임계치 평가)
 - `sclabio/node-vm-service`
 - `sclabio/ai-service`
 - `sclabio/onpremise-tileserver` (지도 베이스맵 타일 서버, 지도 데이터 포함)
@@ -162,6 +163,7 @@ sudo ./install.sh
 | `mqtt-client.env` | MQTT Client용 환경 변수 |
 | `mqtt-broker.env` | MQTT Broker용 환경 변수 |
 | `kafka-client.env` | Kafka Client용 환경 변수 |
+| `background-worker.env` | Background Worker(임계치 평가)용 환경 변수 |
 | `ai-service.env` | AI service용 환경 변수 |
 | `node-vm-service.env` | Node VM service용 환경 변수 |
 | `db-agent.env` | SCLAB Agent용 환경 변수 |
@@ -237,7 +239,7 @@ sudo ./install.sh
 | `MONGO_URL` | MongoDB 접속 문자열 |
 | `MONGO_DB_READ_PREFERENCE` | MongoDB 읽기 선호도 |
 | `MONGO_DB_POOL_SIZE` | MongoDB 연결 풀 크기 |
-| `REDIS_HOST` | Redis 호스트. gis-process·mqtt-client·kafka-client(Rust 서비스)가 redis-oplog 이벤트를 발행해 webapp 화면이 실시간으로 갱신되도록 사용(외부 Redis를 쓰면 `install.sh`가 설정) |
+| `REDIS_HOST` | Redis 호스트. gis-process·mqtt-client·kafka-client·background-worker(Rust 서비스)가 redis-oplog 이벤트를 발행해 webapp 화면이 실시간으로 갱신되도록 사용(외부 Redis를 쓰면 `install.sh`가 설정) |
 | `REDIS_PORT` | Redis 포트(기본 6379) |
 | `REDIS_PASSWORD` | Redis 비밀번호(비우면 비밀번호 없음). `install.sh`가 채움 |
 | `METEORD_NODE_OPTIONS` | Node.js 실행 옵션 |
@@ -273,7 +275,7 @@ sudo ./install.sh
 | `VLLM_API_KEY` | vLLM API 키 |
 | `DEEPSEEK_API_KEY` | DeepSeek API 키 |
 
-> **Rust 서비스**: `gis-process`, `mqtt-client`, `mqtt-broker`, `kafka-client`는 Rust로 만든 서비스입니다. 로그는 표준 출력으로만 남기며(`docker compose logs -f <서비스>`, 로그 레벨은 `RUST_LOG`, 기본 `info`), `LOG_PATH`·`USE_FILE_LOG`·`LOG_FILE_COUNT`·`NODE_ENV`·`METEORD_NODE_OPTIONS`·`METEOR_SETTINGS`를 사용하지 않습니다. `common.env`의 `MONGO_URL`(데이터베이스 이름 필수)과 `REDIS_*`를 읽습니다.
+> **Rust 서비스**: `gis-process`, `mqtt-client`, `mqtt-broker`, `kafka-client`, `background-worker`는 Rust로 만든 서비스입니다. 로그는 표준 출력으로만 남기며(`docker compose logs -f <서비스>`, 로그 레벨은 `RUST_LOG`, 기본 `info`), `LOG_PATH`·`USE_FILE_LOG`·`LOG_FILE_COUNT`·`NODE_ENV`·`METEORD_NODE_OPTIONS`·`METEOR_SETTINGS`를 사용하지 않습니다. `common.env`의 `MONGO_URL`(데이터베이스 이름 필수)과 `REDIS_*`를 읽습니다.
 
 ### webapp.env
 
@@ -338,6 +340,25 @@ sudo ./install.sh
 | `PRIVATE_IP` | 사설 IP 주소 |
 | `KAFKA_POLL_INTERVAL_MS` | (선택) 서버·액션 확인 주기(ms, 기본 1000) |
 | `KAFKA_CLIENT_ERR_COUNT` | (선택) 연속 오류가 이 값을 넘으면 연결 중단(기본 100) |
+
+### background-worker.env
+
+`background-worker`(2.0.6 신규)는 주기적인 백그라운드 작업을 수행하는 Rust 서비스로 항상 설치됩니다. 현재 작업은 **서버 측 임계치 평가**입니다. 화면을 열어 두지 않아도 API·UNION·CSV 임계치를 주기적으로 평가해 알람을 발생시킵니다. 이 작업은 이전에는 `ai-service` 안에서 실행되었습니다. 한 번에 한 인스턴스만 평가하므로(Mongo `ServiceLock`) 여러 개가 떠도 중복 평가되지 않습니다. `common.env`의 `MONGO_URL`(데이터베이스 이름 필수)과 `REDIS_*`가 필요하고, CSV 파일을 받기 위해 `SERVER_FILE_URL`로 `webapp`에 접근할 수 있어야 합니다. 열어 두는 포트와 볼륨은 없고 로그는 표준 출력입니다(`docker compose logs -f background-worker`).
+
+| 변수 | 설명 |
+|:--|:--|
+| `SERVER_FILE_URL` | CSV 임계치의 CSV 파일을 받는 webapp 내부 주소(기본 `http://webapp`, `ai-service.env`와 같은 값) |
+| `RUST_LOG` | 로그 레벨(기본 `info`) |
+| `USE_UNION_THRESHOLD_EVAL` | (선택) `0`이면 임계치 평가 전체를 끔(기본 켬) |
+| `USE_API_THRESHOLD_EVAL` | (선택) `0`이면 API 데이터 임계치만 끔(기본 켬) |
+| `THRESHOLD_UNION_COMPUTE_TIMEOUT_MS` | (선택) UNION 하나를 계산하는 최대 시간(ms, 기본 30000) |
+| `THRESHOLD_UNION_MAX_ROWS` | (선택) 판정에 쓰는 최대 행 수(기본 20000) |
+| `THRESHOLD_API_TIMEOUT_MS` | (선택) API 한 번 호출의 최대 시간(ms, 기본 15000) |
+| `THRESHOLD_API_MAX_CALLS` | (선택) 한 틱의 최대 API 호출 수(기본 50). API 데이터가 많으면 늘리세요 |
+| `THRESHOLD_API_MAX_BYTES` | (선택) API 응답 본문 최대 바이트(기본 20MiB) |
+| `THRESHOLD_ALLOW_PRIVATE_NETWORK` | (선택) `0`이면 사설망 호출 차단(기본 허용, 링크 로컬·메타데이터 주소는 항상 차단) |
+| `THRESHOLD_ALLOWED_CIDRS` | (선택) 사설망을 막았을 때 일부만 여는 CIDR 목록(쉼표 구분) |
+| `THRESHOLD_TLS_VERIFY` | (선택) `1`이면 호출하는 API 의 TLS 인증서 검증(기본 끔) |
 
 ### ai-service.env
 
@@ -685,6 +706,14 @@ sudo ./pull.sh
 ```
 
 서비스를 중지하지 않고 모든 SCLAB Studio 이미지를 최신으로 받습니다.
+
+> **2.0.6 로 업그레이드할 때(`background-worker` 컨테이너 추가)**: 임계치 평가가 `ai-service`에서 새 `background-worker` 서비스(항상 설치)로 옮겨졌습니다.
+>
+> - 먼저 `update-docker-images.sh`로 스크립트를 갱신하세요. `background-worker.env`와 `docker-compose.yml`의 `background-worker` 서비스가 추가됩니다. `docker-compose.yml`을 직접 관리한다면 이 저장소처럼 서비스를 추가하세요(이미지 `sclabio/onpremise-background-worker`, `env_file`: `common.env`, `background-worker.env`).
+> - 이어서 `sudo ./pull.sh`, `sudo ./update.sh`(또는 `./update-all.sh`)로 새 컨테이너를 띄웁니다. 새 ECR 저장소의 pull 권한은 온프레미스 계정에 이미 부여되어 있습니다.
+> - `ai-service.env`(또는 `common.env`)의 임계치 변수(`USE_UNION_THRESHOLD_EVAL`, `THRESHOLD_UNION_*`, `THRESHOLD_API_*` 등)는 `ai-service`가 더 이상 읽지 않습니다. 삭제하고, 기본값이 아닌 값이 필요하면 `background-worker.env`에 설정하세요.
+> - 오프라인 설치: `make-offline-zip.sh` / `make-offline-update-zip.sh` 번들에 `background-worker` 이미지가 항상 포함되고 `update-offline-images.sh`가 로드합니다.
+> - `docker compose logs -f background-worker`로 확인하세요.
 
 > **기존 설치를 Rust 서비스로 전환할 때**(`gis-process`, `mqtt-client`, `mqtt-broker`, `kafka-client`): `update-docker-images.sh`로 스크립트를 갱신한 뒤 기존 파일에 아래 내용을 반영하고 `./update.sh`를 실행하세요.
 >

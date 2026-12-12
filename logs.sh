@@ -5,6 +5,7 @@ echo "-------------------"
 echo "docker"
 echo "webapp"
 echo "ai-service"
+echo "background-worker"
 echo "db-agent"
 echo "gis-process"
 echo "kafka-client"
@@ -27,6 +28,10 @@ case ${runEnv} in
 
   "webapp")
   tail -n 100 -F ./data/webapp/logs/sclab.log
+  ;;
+
+  "background-worker")
+  docker compose logs -f --tail 100 background-worker  # Rust service: no log file, stdout only
   ;;
 
   "gis-process")

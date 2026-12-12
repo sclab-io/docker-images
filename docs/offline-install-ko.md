@@ -63,7 +63,7 @@ cd docker-images
    스크립트가 해당 서비스를 알려 주고 아무것도 내려받기 전에 중단하므로, 선택에서 빼고 다시 실행하세요.
 3. **서비스 선택** - 체크박스 메뉴. ↑/↓(또는 `j`/`k`)로 이동, **Space** 로 토글, `a` = 전체, `n` = 없음, **Enter** = 계속.
    필수 서비스는 잠금 표시되며 해제할 수 없습니다. 터미널이 아닐 때(파이프/CI)나 `TERM=dumb` 에서는 번호 입력 방식으로 자동 전환됩니다.
-   `mongo redis webapp sclab-proxy mail` 은 항상 포함됩니다. 선택 항목: `qdrant ai-service node-vm-service sclab-agent gis-process
+   `mongo redis webapp sclab-proxy mail background-worker` 은 항상 포함됩니다. 선택 항목: `qdrant ai-service node-vm-service sclab-agent gis-process
    mqtt-client mqtt-broker kafka-client tileserver gotenberg vision vision-gpu ollama vllm speaches`.
    선택하지 않은 서비스는 이미지를 받지 않고 번들의 `docker-compose.yml` 에서도 빠집니다.
 4. **라이선스 키**(입력 숨김) - 번들 안 `license/LICENSE.key`(권한 600)로 저장되고 서버에서 자동 적용됩니다.
@@ -129,7 +129,7 @@ cd docker-images
 
 ```
 [info] Target: OS family=alpine, architecture=x86_64 (linux/amd64)
-[info] Services in the bundle: mongo redis webapp sclab-proxy mail
+[info] Services in the bundle: mongo redis webapp sclab-proxy mail background-worker
 [info] Removing unselected services from the bundled docker-compose.yml: qdrant ai-service node-vm-service sclab-agent gis-process mqtt-client mqtt-broker kafka-client
 [info] Setting pull_policy: never in the bundled compose files
 [info] Downloading Docker Engine 28.5.2 (x86_64)

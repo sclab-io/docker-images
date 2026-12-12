@@ -89,7 +89,7 @@ EOF
 }
 
 # ----------------------------------------------------------------------------- service catalog
-SVC_REQUIRED="mongo redis webapp sclab-proxy mail"
+SVC_REQUIRED="mongo redis webapp sclab-proxy mail background-worker"
 SVC_OPTIONAL="qdrant ai-service node-vm-service sclab-agent gis-process mqtt-client mqtt-broker kafka-client tileserver gotenberg vision vision-gpu ollama vllm speaches"
 
 svc_desc() {
@@ -99,6 +99,7 @@ svc_desc() {
     webapp)          echo "SCLAB Studio web application" ;;
     sclab-proxy)     echo "nginx reverse proxy (TLS)" ;;
     mail)            echo "SMTP relay for outgoing mail" ;;
+    background-worker) echo "Background worker (threshold evaluation)" ;;
     qdrant)          echo "Qdrant vector DB (used by ai-service)" ;;
     ai-service)      echo "AI service (LLM / vector search)" ;;
     node-vm-service) echo "Node.js sandbox for scripts" ;;
@@ -134,7 +135,7 @@ file_images() { # every image: line of a compose file, ${VAR:-default} resolved 
 svc_images() {
   local repo="$2"
   case "$1" in
-    mongo|redis|webapp|sclab-proxy|mail|qdrant|ai-service|node-vm-service|sclab-agent|gis-process|mqtt-client|mqtt-broker|kafka-client)
+    mongo|redis|webapp|sclab-proxy|mail|background-worker|qdrant|ai-service|node-vm-service|sclab-agent|gis-process|mqtt-client|mqtt-broker|kafka-client)
       compose_service_image "$repo/docker-compose.yml" "$1" ;;
     tileserver)  file_images "$repo/tileserver/docker-compose.tileserver.yml" ;;
     gotenberg)   file_images "$repo/gotenberg/docker-compose.gotenberg.yml" ;;

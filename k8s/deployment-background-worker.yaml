@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sclab-background-worker
+spec:
+  # Singleton: evaluates thresholds (API / UNION / CSV) in the background. Mongo ServiceLock keeps duplicates from evaluating twice.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: sclab-background-worker
+  template:
+    metadata:
+      labels:
+        app: sclab-background-worker
+    spec:
+      containers:
+        - name: sclab-background-worker
+          image: 873379329511.dkr.ecr.ap-northeast-2.amazonaws.com/sclabio/onpremise-background-worker:latest
+          imagePullPolicy: Always
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+          envFrom:
+            - configMapRef:
+                name: sclab-common-env
+          env:
+            # Internal webapp address used to download CSV files for CSV thresholds.
+            - name: SERVER_FILE_URL
+              value: http://sclab-webapp-service
+            - name: RUST_LOG
+              value: info
+      imagePullSecrets:
+        - name: sclab-ecr-sec
