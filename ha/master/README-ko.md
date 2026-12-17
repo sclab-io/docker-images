@@ -49,8 +49,10 @@ vi settings.json
 ## 4단계. NFS 설정
 
 ```bash
-./setup-nfs.sh
+./setup-nfs.sh <slave-ip> [<slave-ip> ...]
 ```
+
+공유를 마운트할 모든 서버(slave)의 IP(또는 CIDR)를 인자로 넘깁니다. 해당 서버에만 공유가 열리며, 방화벽에서도 2049 포트를 그 서버들에만 허용하세요.
 
 ## 5단계. mqtt-broker용 JWT 키 파일 만들기
 
