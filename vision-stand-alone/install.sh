@@ -512,7 +512,7 @@ printf "%b\n" "${C_G}----------------------------------------------${C_0}"
 printf "  Console web UI : ${C_B}https://%s:%s${C_0}\n" "$HOSTIP" "$VISION_CONSOLE_PORT"
 printf "  Control API    : https://%s:%s\n" "$HOSTIP" "$VISION_CONTROL_PORT"
 printf "  HLS gateway    : https://%s:%s\n" "$HOSTIP" "$VISION_GATEWAY_PORT"
-[ "$REC_MODE" = "s3" ] && printf "  RustFS console : http://%s:9001 (rustfsadmin/rustfsadmin)\n" "$HOSTIP"
+[ "$REC_MODE" = "s3" ] && printf "  RustFS console : http://127.0.0.1:19001 (this server only; set VISION_S3_BIND=0.0.0.0 in .env to open it)\n"
 printf "%b\n" "${C_G}----------------------------------------------${C_0}"
 if ADMIN_LOGIN_TOKEN="$(mint_admin_login_token)"; then
   printf "  Admin login token:\n"

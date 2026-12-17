@@ -116,8 +116,8 @@ services:
       - ./data/vision/rustfs:/data
       - ./data/vision/rustfs-logs:/logs
     ports:
-      - "${VISION_S3_API_PORT:-19000}:9000"     # 외부 도구와 디버깅용 S3 API
-      - "${VISION_S3_CONSOLE_PORT:-19001}:9001"  # RustFS 웹 console
+      - "${VISION_S3_BIND:-127.0.0.1}:${VISION_S3_API_PORT:-19000}:9000"     # 외부 도구와 디버깅용 S3 API
+      - "${VISION_S3_BIND:-127.0.0.1}:${VISION_S3_CONSOLE_PORT:-19001}:9001"  # RustFS 웹 console
     logging:
       driver: "json-file"
       options: { max-size: "20m", max-file: "10" }

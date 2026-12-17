@@ -97,8 +97,8 @@ cd vision-stand-alone
 | `VISION_CONSOLE_PORT` | `8890` | Console HTTPS port | The port used by the browser. |
 | `VISION_CONTROL_PORT` | `8090` | Control API HTTPS port | The port used by admin API calls. |
 | `VISION_GATEWAY_PORT` | `8080` | HLS gateway HTTPS port | The port used to play camera video. |
-| `VISION_S3_API_PORT` | `19000` | RustFS S3 API port | The external port for S3-compatible access. |
-| `VISION_S3_CONSOLE_PORT` | `19001` | RustFS console port | The external port for the RustFS management UI. |
+| `VISION_S3_API_PORT` | `19000` | RustFS S3 API port (127.0.0.1 only; VISION_S3_BIND) | The external port for S3-compatible access. |
+| `VISION_S3_CONSOLE_PORT` | `19001` | RustFS console port (127.0.0.1 only; VISION_S3_BIND) | The external port for the RustFS management UI. |
 
 ### 3) Database connection (the only server settings left as environment variables)
 

@@ -97,8 +97,8 @@ cd vision-stand-alone
 | `VISION_CONSOLE_PORT` | `8890` | 콘솔 HTTPS 포트 | 브라우저로 여는 주소의 끝번호입니다. |
 | `VISION_CONTROL_PORT` | `8090` | 제어 API HTTPS 포트 | 관리자용 API가 열리는 포트입니다. |
 | `VISION_GATEWAY_PORT` | `8080` | HLS gateway HTTPS 포트 | 카메라 영상이 재생되는 포트입니다. |
-| `VISION_S3_API_PORT` | `19000` | RustFS S3 API 외부 포트 | S3 호환 저장소를 외부 도구에서 볼 때 쓰는 포트입니다. |
-| `VISION_S3_CONSOLE_PORT` | `19001` | RustFS 웹 콘솔 포트 | RustFS 관리 화면을 여는 포트입니다. |
+| `VISION_S3_API_PORT` | `19000` | RustFS S3 API 외부 포트 (127.0.0.1 only; VISION_S3_BIND) | S3 호환 저장소를 외부 도구에서 볼 때 쓰는 포트입니다. |
+| `VISION_S3_CONSOLE_PORT` | `19001` | RustFS 웹 콘솔 포트 (127.0.0.1 only; VISION_S3_BIND) | RustFS 관리 화면을 여는 포트입니다. |
 
 ### 3) DB 접속 (환경 변수로 남은 유일한 서버 설정)
 
