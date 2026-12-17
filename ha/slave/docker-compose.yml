@@ -12,7 +12,8 @@ services:
   webapp:
     image: "873379329511.dkr.ecr.ap-northeast-2.amazonaws.com/sclabio/onpremise-webapp:latest"
     restart: always
-    ports:
+    # Reachable only through sclab-proxy (docker network). Publishing it would bypass TLS and the proxy.
+    expose:
       - "80"
     volumes:
       - /mnt/nfs_share/data/webapp:/data
