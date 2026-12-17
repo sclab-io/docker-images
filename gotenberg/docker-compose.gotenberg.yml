@@ -13,6 +13,9 @@
       - --chromium-restart-after=50
       - --chromium-idle-shutdown-timeout=300s
       - --chromium-max-queue-size=20
+      # Pages rendered here must not reach the metadata address, loopback or the other SCLAB containers (databases etc.).
+      # (the first alternative is Gotenberg's default local-file rule.) Only the site domain (mapped to sclab-proxy) is needed.
+      - '--chromium-deny-list=(?i)^file:///[^tmp].*|^(https?|ftp|wss?)://([^/@]*@)?(169\.254\.|127\.|0\.0\.0\.0|localhost|\[::|\[fe80|\[fd|metadata\.|(mongo|redis|qdrant|ai-service|node-vm-service|mqtt-broker|mqtt-client|kafka-client|gis-process|background-worker|sclab-agent|vision-aio|vision-console|vision-rustfs|rustfs|ollama|vllm|vllm-embed|vllm-server|tileserver|tileserver-edge|mail|gotenberg)([:/?#]|\z))'
     # Maps the site domain (<siteCode>.<your domain>) to sclab-proxy and accepts its (self-signed) certificate. See gotenberg.env.
     env_file:
       - ./gotenberg.env
