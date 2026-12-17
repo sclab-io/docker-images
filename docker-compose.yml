@@ -4,6 +4,8 @@ services:
     hostname: mongo
     image: "mongo:8.2.7"
     restart: always
+    security_opt:
+      - no-new-privileges:true
     user: "0:0"
     entrypoint:
       - /bin/sh
@@ -49,13 +51,15 @@ services:
     hostname: redis
     image: "redis:8.2.1"
     restart: always
+    security_opt:
+      - no-new-privileges:true
     user: "0:0"
     command: >
       sh -c '
         mkdir -p /data/logs &&
         touch /data/logs/redis-server.log &&
-        chmod 0777 /data/logs &&
-        chmod 0666 /data/logs/redis-server.log &&
+        chmod 0755 /data/logs &&
+        chmod 0644 /data/logs/redis-server.log &&
         redis-server /usr/local/etc/redis/redis.conf
       '
     environment:
@@ -77,6 +81,8 @@ services:
     hostname: qdrant
     image: "qdrant/qdrant:v1.15"
     restart: always
+    security_opt:
+      - no-new-privileges:true
     volumes:
       - ./data/qdrant:/qdrant/storage
       - ./data/qdrant/logs:/var/log/qdrant
@@ -313,6 +319,8 @@ services:
       - ./cert:/etc/ssl
       - ./data/nginx/logs:/var/log/nginx
     restart: always
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       - webapp
     networks:
