@@ -9,7 +9,8 @@ services:
         - linux/arm64
     restart: unless-stopped
     ports:
-      - 8000:8000
+      # Published on this server only (no authentication). SPEACHES_BIND=0.0.0.0 to open it on a trusted network.
+      - "${SPEACHES_BIND:-127.0.0.1}:8000:8000"
     volumes:
       - ./data:/home/ubuntu/.cache/huggingface/hub
     develop:

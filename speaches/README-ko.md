@@ -75,3 +75,7 @@ OpenAI API와 호환되는 음성-텍스트 서비스 [Speaches](https://github.
   ```bash
   docker network create sclab-network
   ```
+
+## 보안 안내
+
+API(8000 포트)에는 인증이 없어서 `127.0.0.1`에만 열립니다. 같은 Docker 네트워크의 SCLAB 서비스는 `http://speaches:8000`으로 접근합니다. 다른 서버에서 접근하려면 `SPEACHES_BIND`(사설 IP 또는 `0.0.0.0`)를 지정하고 방화벽으로 접근을 제한하세요.

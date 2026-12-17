@@ -73,3 +73,7 @@ Docker Compose setup for running [Speaches](https://github.com/speaches-ai/speac
     ```bash
     docker network create sclab-network
     ```
+
+## Security note
+
+The API (port 8000) has no authentication and is published on `127.0.0.1` only. SCLAB services on the same Docker network use `http://speaches:8000`. To reach it from another server set `SPEACHES_BIND` (private IP or `0.0.0.0`) and restrict access by firewall.
