@@ -225,7 +225,7 @@ services:
   sclab-proxy:
     container_name: sclab-proxy
     hostname: sclab-proxy
-    image: nginx:alpine3.18
+    image: nginx:1.28-alpine
     ports:
       - '80:80'
       - '443:443'

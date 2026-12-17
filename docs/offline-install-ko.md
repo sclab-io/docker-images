@@ -220,7 +220,7 @@ NAME                          IMAGE              ...   STATUS
 mongo                         mongo:8.2.7              Up 3 seconds
 redis                         redis:8.2.1              Up 3 seconds
 mail                          bytemark/smtp            Up 3 seconds
-docker-images-sclab-proxy-1   nginx:alpine3.18         Up 3 seconds
+docker-images-sclab-proxy-1   nginx:1.28-alpine         Up 3 seconds
 ```
 
 일반 `install.sh` 실행과 마찬가지로 마지막에 **관리자 이메일과 비밀번호**가 출력됩니다. 반드시 기록해 두세요.

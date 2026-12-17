@@ -228,7 +228,7 @@ NAME                          IMAGE              ...   STATUS
 mongo                         mongo:8.2.7              Up 3 seconds
 redis                         redis:8.2.1              Up 3 seconds
 mail                          bytemark/smtp            Up 3 seconds
-docker-images-sclab-proxy-1   nginx:alpine3.18         Up 3 seconds
+docker-images-sclab-proxy-1   nginx:1.28-alpine         Up 3 seconds
 ```
 
 At the end of a normal `install.sh` run the **administrator e-mail and password** are printed - note them down.

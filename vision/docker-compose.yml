@@ -76,7 +76,7 @@ services:
   vision-tls:
     container_name: vision-tls
     hostname: vision-tls
-    image: "nginx:alpine3.18"
+    image: "nginx:1.28-alpine"
     restart: always
     profiles: ["tls"]
     depends_on:
