@@ -29,3 +29,7 @@ docker compose up -d
 
 - 커넥터 JAR는 `./data/kafka-connect/plugins`에 넣어야 합니다.
 - 개발 중에는 `docker compose up -d`로 백그라운드 실행하면 편합니다.
+
+## 보안 안내
+
+이 스택은 개발·테스트용 샘플이며 Kafka, Kafka Connect, Kafka UI, ksqlDB, MySQL, Elasticsearch, Kibana에 **인증이 없습니다**. 모든 포트는 `127.0.0.1`에만 열립니다. 다른 PC에서 접속해야 하면 방화벽으로 보호되는 신뢰 네트워크에서만 `BIND_ADDR`를 지정하세요(예: `BIND_ADDR=0.0.0.0 docker compose up -d`).

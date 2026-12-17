@@ -49,3 +49,7 @@ where payload->after->weight > 100 emit changes;
 
 - https://ksqldb.io
 - https://developer.confluent.io/tutorials/working-with-nested-json/ksql.html
+
+## 보안 안내
+
+이 스택은 개발·테스트용 샘플이며 Kafka, Kafka Connect, Kafka UI, ksqlDB, MySQL에 **인증이 없습니다**. 모든 포트는 `127.0.0.1`에만 열립니다. 다른 PC에서 접속해야 하면 방화벽으로 보호되는 신뢰 네트워크에서만 `BIND_ADDR`를 지정하세요(예: `BIND_ADDR=0.0.0.0 docker compose up -d`).

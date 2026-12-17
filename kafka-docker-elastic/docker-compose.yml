@@ -13,7 +13,7 @@ services:
       ZOOKEEPER_INIT_LIMIT: 5
       ZOOKEEPER_SYNC_LIMIT: 2
     ports:
-      - "2181:2181"
+      - "${BIND_ADDR:-127.0.0.1}:2181:2181"
     user: "12345"
     volumes:
       - "./data/zookeeper/data:/var/lib/zookeeper/data"
@@ -24,8 +24,8 @@ services:
     depends_on:
       - zookeeper
     ports:
-      - "29092:29092"
-      - "9092:9092"
+      - "${BIND_ADDR:-127.0.0.1}:29092:29092"
+      - "${BIND_ADDR:-127.0.0.1}:9092:9092"
     networks:
       - sclab-network
     restart: always
@@ -46,7 +46,7 @@ services:
     depends_on:
       - kafka
     ports:
-      - "8083:8083"
+      - "${BIND_ADDR:-127.0.0.1}:8083:8083"
     networks:
       - sclab-network
     restart: always
@@ -69,7 +69,7 @@ services:
       - xpack.security.enabled=false
       - "discovery.type=single-node"
     ports:
-      - 9200:9200
+      - "${BIND_ADDR:-127.0.0.1}:9200:9200"
     networks:
       - sclab-network
   kibana:
@@ -80,7 +80,7 @@ services:
     depends_on:
       - elasticsearch
     ports:
-      - 5601:5601
+      - "${BIND_ADDR:-127.0.0.1}:5601:5601"
     networks:
       - sclab-network
       
@@ -90,7 +90,7 @@ services:
     depends_on:
       - kafka-connect
     ports:
-      - "8000:8000"
+      - "${BIND_ADDR:-127.0.0.1}:8000:8000"
     environment:
       CONNECT_URL: http://kafka-connect:8083
     networks:
@@ -100,7 +100,7 @@ services:
     image: provectuslabs/kafka-ui
     container_name: kafka-ui
     ports:
-      - "8080:8080"
+      - "${BIND_ADDR:-127.0.0.1}:8080:8080"
     restart: always
     environment:
       - KAFKA_CLUSTERS_0_NAME=local
