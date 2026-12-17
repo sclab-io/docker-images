@@ -25,6 +25,8 @@
 | 7890 | SCLAB Agent (HTTPS) |
 | 2049 | NFS |
 
+> **보안:** MongoDB(27017), Redis(6379), Qdrant(6333), NFS(2049)는 다른 HA 서버 전용입니다. 방화벽에서 **master/slave 서버 IP에서만** 허용하고, 인터넷이나 사내 전체에는 열지 마세요. 이 서비스들은 평문 통신이며, `common.env`/`docker-compose.yml`의 `changeThis...` 기본 비밀번호는 사용 전에 반드시 바꿔야 합니다.
+
 ## 설치
 
 - [Master](./master/README.md)

@@ -25,6 +25,8 @@ This example does not include a LoadBalancer. Please set up a LoadBalancer in fr
 | 7890  | SCLAB Agent (HTTPS) |
 | 2049  | NFS                 |
 
+> **Security:** MongoDB (27017), Redis (6379), Qdrant (6333) and NFS (2049) are for the other HA servers only. Allow them in the firewall **only from the slave/master server IPs**, never from the internet or the whole LAN. These services are plain-text; the passwords in `common.env` / `docker-compose.yml` must be changed from the `changeThis...` defaults before use.
+
 ## Installation
 
 - [Master](./master/README.md)
