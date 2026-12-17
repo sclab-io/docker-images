@@ -51,8 +51,10 @@ vi settings.json
 ## Step 4. NFS setup
 
 ~~~bash
-./setup-nfs.sh
+./setup-nfs.sh <slave-ip> [<slave-ip> ...]
 ~~~
+
+Pass the IP (or CIDR) of every server that mounts the share (slaves). The share is exported only to them; also allow port 2049 in the firewall only from them.
 
 ## Step 5. create JWT key file for mqtt-broker
 
