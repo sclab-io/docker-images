@@ -932,6 +932,12 @@ EOF
   ok "Rollback information saved in $rec (previous images tagged :rollback-$RB_STAMP)"
 
   if [ "$cfg_todo" = "1" ]; then apply_config "$WORK/x/repo" "$name"; fi
+  # node-vm-service authentication key (created once if missing; existing values are kept)
+  if [ -f "$INSTALL_DIR/_node_vm_auth.sh" ]; then
+    # shellcheck disable=SC1091
+    . "$INSTALL_DIR/_node_vm_auth.sh"
+    ensure_node_vm_auth "$INSTALL_DIR"
+  fi
 
   step "Applying $name"
   PROXY_IN_PLAN=0
@@ -946,6 +952,14 @@ EOF
     [ -z "$failed" ] || break
   done
   # new tags for services that were not running are in place already (their next start uses the new image)
+  if [ "${NODE_VM_AUTH_CHANGED:-0}" = "1" ] && [ -z "$failed" ]; then
+    info "node-vm-service authentication settings were added: restarting node-vm-service and ai-service"
+    local nvs
+    for nvs in node-vm-service ai-service; do
+      grep -Eq "^  $nvs:[[:space:]]*$" "$INSTALL_DIR/docker-compose.yml" && { dcx "$INSTALL_DIR/docker-compose.yml" up -d --no-deps "$nvs" || warn "could not restart $nvs"; }
+    done
+    NODE_VM_AUTH_CHANGED=0
+  fi
 
   if [ -n "$failed" ]; then
     err "Updating $failed failed."

@@ -87,3 +87,5 @@ vision/.env
 vision-stand-alone/.env
 
 sclab-offline-out/
+
+node-vm-key/

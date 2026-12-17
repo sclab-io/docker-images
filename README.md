@@ -390,7 +390,7 @@ Both modes support GPU mode and DVR recording. The detailed environment variable
 | HIDE_JSON                   | Hide JSON from chat message ("1" / "")                                                  |
 | CODE_EXECUTOR_TYPE          | node-vm or daytona                                                                      |
 | CODE_EXECUTOR_API_URL       | API URL for CODE EXECUTOR (http://node-vm-service or https://app.daytona.io/api)        |
-| CODE_EXECUTOR_API_KEY       | API KEY for CODE EXECUTOR                                                               |
+| CODE_EXECUTOR_API_KEY       | API KEY for CODE EXECUTOR. For node-vm: a JWT signed with the private key matching node-vm-service's public key (filled in automatically when empty, see node-vm-service.env) |
 | JWT_PUBLIC_KEY_PATH         | API JWT PUBLIC KEY file path                                                            |
 
 ### node-vm-service.env
@@ -403,6 +403,7 @@ Both modes support GPU mode and DVR recording. The detailed environment variable
 | LOG_LEVEL              | Log level                |
 | ISOLATED_VM_TIMEOUT    | Timeout seconds          |
 | ISOLATED_VM_MAX_MEMORY | Max memory MB            |
+| JWT_PUBLIC_KEY_STRING  | Base64 of the JWT public key that authenticates requests (required: node-vm-service refuses to start without a key). `install.sh`, `run.sh` and `update.sh` create a key pair in `node-vm-key/` and fill this in when no key is configured; existing values are never changed. Alternatively set `JWT_PUBLIC_KEY_PATH` to a mounted file. |
 
 ### db-agent.env
 

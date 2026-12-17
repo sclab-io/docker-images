@@ -1274,6 +1274,13 @@ main() {
     echo " ! Warning: settings.json not found; could not update admin credentials."
   fi
 
+  # node-vm-service authentication key (node-vm-key/, JWT_PUBLIC_KEY_STRING, CODE_EXECUTOR_API_KEY); never changes existing values
+  if [ -f ./_node_vm_auth.sh ]; then
+    # shellcheck disable=SC1091
+    . ./_node_vm_auth.sh
+    ensure_node_vm_auth .
+  fi
+
   # Create log folder
   mkdir -p ./data/logs
   

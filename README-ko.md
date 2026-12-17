@@ -382,7 +382,7 @@ sudo ./install.sh
 | `HIDE_JSON` | 채팅 메시지에서 JSON 숨김 여부 |
 | `CODE_EXECUTOR_TYPE` | `node-vm` 또는 `daytona` |
 | `CODE_EXECUTOR_API_URL` | CODE EXECUTOR API URL |
-| `CODE_EXECUTOR_API_KEY` | CODE EXECUTOR API 키 |
+| `CODE_EXECUTOR_API_KEY` | CODE EXECUTOR API 키. node-vm이면 node-vm-service 공개키에 맞는 개인키로 서명한 JWT(비어 있으면 자동으로 채워짐, node-vm-service.env 참고) |
 | `JWT_PUBLIC_KEY_PATH` | API JWT 공개키 파일 경로 |
 
 ### node-vm-service.env
@@ -395,6 +395,7 @@ sudo ./install.sh
 | `LOG_LEVEL` | 로그 레벨 |
 | `ISOLATED_VM_TIMEOUT` | 타임아웃(초) |
 | `ISOLATED_VM_MAX_MEMORY` | 최대 메모리(MB) |
+| `JWT_PUBLIC_KEY_STRING` | 요청 인증용 JWT 공개키(base64). 필수: 키가 없으면 node-vm-service가 기동을 거부합니다. 설정된 키가 없으면 `install.sh`, `run.sh`, `update.sh`가 `node-vm-key/`에 키쌍을 만들어 이 값을 채우며, 이미 있는 값은 바꾸지 않습니다. 마운트한 파일을 쓰려면 `JWT_PUBLIC_KEY_PATH`를 지정하세요. |
 
 ### db-agent.env
 
