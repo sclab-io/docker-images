@@ -822,7 +822,11 @@ fetch_docker_binaries() {
     [ "$want" = "$got" ] || die "Docker Compose checksum mismatch (expected $want, got $got)."
     ok "Docker Compose checksum verified"
   else
-    warn "Could not fetch the Compose checksum file; skipping that verification."
+    if [ "${SCLAB_SKIP_COMPOSE_CHECKSUM:-0}" = "1" ]; then
+      warn "Could not fetch the Compose checksum file; verification skipped (SCLAB_SKIP_COMPOSE_CHECKSUM=1)."
+    else
+      die "Could not fetch the Docker Compose checksum file ($base.sha256), so the download cannot be verified. Retry, or set SCLAB_SKIP_COMPOSE_CHECKSUM=1 to continue without verification."
+    fi
   fi
   rm -f "$STAGE/docker/docker-compose.sha256"
   chmod 755 "$STAGE/docker/docker-compose"
