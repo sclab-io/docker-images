@@ -2,7 +2,8 @@ services:
   ollama:
     image: ollama/ollama:rocm
     ports:
-      - 11434:11434
+      # Published on this server only. For a separate GPU server that SCLAB reaches over the network, set OLLAMA_BIND=<private IP or 0.0.0.0> and restrict access by firewall (Ollama has no authentication).
+      - "${OLLAMA_BIND:-127.0.0.1}:11434:11434"
     volumes:
       - ./data:/root/.ollama
     container_name: ollama

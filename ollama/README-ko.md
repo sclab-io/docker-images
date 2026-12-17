@@ -68,3 +68,7 @@ docker exec -it ollama ollama run gpt-oss:20b
 # process check
 docker exec -it ollama ollama ps
 ```
+
+## 보안 안내
+
+Ollama는 인증 기능이 없어서 11434 포트를 `127.0.0.1`에만 엽니다. 같은 Docker 네트워크의 SCLAB 서비스는 `http://ollama:11434`로 접근합니다. SCLAB이 다른 서버에 있다면 `OLLAMA_BIND`(사설 IP 또는 `0.0.0.0`)를 지정하고 방화벽에서 SCLAB 서버만 허용하세요.

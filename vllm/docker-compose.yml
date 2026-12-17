@@ -3,7 +3,8 @@ services:
     image: vllm/vllm-openai:latest
     container_name: vllm-server
     runtime: nvidia
-    ports:
+    # Reached only through vllm-nginx-proxy (docker network).
+    expose:
       - "8000"
     networks:
       - sclab-network
@@ -55,7 +56,8 @@ services:
     image: nginx:alpine
     container_name: vllm-nginx-proxy
     ports:
-      - "8000:80"
+      # Published on this server only (the API key is the only protection). VLLM_BIND=0.0.0.0 to open it on a trusted network.
+      - "${VLLM_BIND:-127.0.0.1}:8000:80"
     networks:
       - sclab-network
     volumes:

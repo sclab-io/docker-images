@@ -62,3 +62,7 @@ docker exec -it ollama ollama run gpt-oss:20b
 ### process check
 docker exec -it ollama ollama ps
 ~~~
+
+## Security note
+
+The Ollama port (11434) is published on `127.0.0.1` only because Ollama has no authentication. SCLAB services on the same Docker network reach it as `http://ollama:11434`. If SCLAB runs on a different server, set `OLLAMA_BIND` (private IP or `0.0.0.0`) and allow only the SCLAB server in the firewall.
